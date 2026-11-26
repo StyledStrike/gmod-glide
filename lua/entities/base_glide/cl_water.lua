@@ -1,9 +1,9 @@
 local PlaySoundSet = Glide.PlaySoundSet
 
-function ENT:OnWaterStateChange( _, _, state )
+function ENT:OnWaterStateChange( _, oldState, state )
     local speed = self:GetVelocity():Length()
 
-    if state > 0 and state < 3 and speed > 10 then
+    if state > 1 and oldState < 3 and speed > 10 then
         PlaySoundSet( self.FallOnWaterSound, self, speed / 400 )
     end
 end
