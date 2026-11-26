@@ -56,21 +56,25 @@ end
 
 if SERVER then
     ENT.ChassisMass = 700
+    ENT.AngularDrag = Vector( -0.1, -1, -2 ) -- Roll, pitch, yaw
+
     ENT.SpawnPositionOffset = Vector( 0, 0, 50 )
     ENT.FallOnCollision = true
     ENT.FallWhileUnderWater = false
 
     ENT.BuoyancyPointsXSpacing = 0.9
     ENT.BuoyancyPointsYSpacing = 0.7
+    ENT.BuoyancyPointsZOffset = -6
 
     ENT.BoatParams = {
         waterAngularDrag = Vector( -1.5, -8, -10 ), -- (Roll, pitch, yaw)
 
+        buoyancy = 5,
         buoyancyDepth = 20,
         turbulanceForce = 40,
-        maxSpeed = 1300,
+        maxSpeed = 1100,
 
-        engineForce = 400,
+        engineForce = 350,
         engineLiftForce = 900,
 
         turnForce = 700,
@@ -80,5 +84,11 @@ if SERVER then
     function ENT:CreateFeatures()
         self:CreateSeat( Vector( -19, 0, 18 ), Angle( 0, 270, -10 ), Vector( 20, 55, 25 ), true )
         self:CreateSeat( Vector( -30, 0, 22 ), Angle( 0, 270, 0 ), Vector( -80, 55, 25 ), true )
+    end
+
+    function ENT:InitializePhysics()
+        self:SetSolid( SOLID_VPHYSICS )
+        self:SetMoveType( MOVETYPE_VPHYSICS )
+        self:PhysicsInit( SOLID_VPHYSICS, Vector( 0, 0, -12 ) )
     end
 end

@@ -368,7 +368,7 @@ if SERVER then
 
     -- Drag & force constants for floating on water.
     ENT.BoatParams = {
-        waterLinearDrag = Vector( 0.2, 1.5, 0.02 ), -- (Forward, right, up)
+        waterLinearDrag = Vector( 0.2, 1.5, 0.01 ), -- (Forward, right, up)
         waterAngularDrag = Vector( -5, -20, -15 ), -- (Roll, pitch, yaw)
 
         buoyancy = 6,           -- How strong is the buoyancy force on each buoyancy point?
