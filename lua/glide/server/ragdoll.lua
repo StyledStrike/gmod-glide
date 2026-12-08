@@ -9,18 +9,6 @@ function Glide.StoreSpawnInfo( ply )
         god = ply:HasGodMode()
     }
 
-    -- Store inventory
-    data.weapons = {}
-
-    for _, weapon in ipairs( ply:GetWeapons() ) do
-        data.weapons[weapon:GetClass()] = {
-            clip1 = weapon:Clip1(),
-            clip2 = weapon:Clip2(),
-            ammo1 = ply:GetAmmoCount( weapon:GetPrimaryAmmoType() ),
-            ammo2 = ply:GetAmmoCount( weapon:GetSecondaryAmmoType() )
-        }
-    end
-
     -- Store current held weapon class
     local weapon = ply:GetActiveWeapon()
 
@@ -31,62 +19,28 @@ function Glide.StoreSpawnInfo( ply )
     ply.GlideSpawnData = data
 end
 
-do
-    local function RestoreWeapons( ply, spawnData )
-        ply:StripWeapons()
-        ply:RemoveAllAmmo()
+--- Restores health, armor and inventory previously stored on
+--- `Glide.StoreSpawnInfo`. Does nothing if there is no data from that function.
+function Glide.RestoreSpawnInfo( ply, restoreCallback )
+    local spawnData = ply.GlideSpawnData
+    if not spawnData then return end
 
-        for class, data in pairs( spawnData.weapons ) do
-            local weapon = ply:Give( class )
+    ply.GlideSpawnData = nil
+    ply:SetHealth( spawnData.health )
+    ply:SetArmor( spawnData.armor )
 
-            if IsValid( weapon ) then
-                if weapon.SetClip1 then
-                    weapon:SetClip1( data.clip1 )
-                end
+    timer.Simple( 0.1, function()
+        if not IsValid( ply ) then return end
+        if not ply:Alive() then return end
 
-                if weapon.SetClip2 then
-                    weapon:SetClip2( data.clip2 )
-                end
-
-                ply:SetAmmo( data.ammo1, weapon:GetPrimaryAmmoType() )
-                ply:SetAmmo( data.ammo2, weapon:GetSecondaryAmmoType() )
-            end
-        end
-
-        if spawnData.weaponClass then
+        if spawnData.health > 0 and spawnData.weaponClass then
             ply:SelectWeapon( spawnData.weaponClass )
         end
-    end
 
-    --- Restores health, armor and inventory previously stored on
-    --- `Glide.StoreSpawnInfo`. Does nothing if there is no data from that function.
-    function Glide.RestoreSpawnInfo( ply, restoreCallback )
-        ply:Spawn()
-
-        local spawnData = ply.GlideSpawnData
-        if not spawnData then return end
-
-        ply.GlideSpawnData = nil
-        ply:SetHealth( spawnData.health )
-        ply:SetArmor( spawnData.armor )
-
-        if spawnData.god then
-            ply:GodEnable()
+        if restoreCallback then
+            restoreCallback( ply )
         end
-
-        timer.Simple( 0.1, function()
-            if not IsValid( ply ) then return end
-            if not ply:Alive() then return end
-
-            if spawnData.health > 0 then
-                RestoreWeapons( ply, spawnData )
-            end
-
-            if restoreCallback then
-                restoreCallback( ply )
-            end
-        end )
-    end
+    end )
 end
 
 --- Returns a list of all bone positions/rotations from a player,
@@ -367,7 +321,6 @@ function Glide.UnRagdollPlayer( ply, restoreCallback )
     local bed = ply.SpawnBed
 
     ply.SpawnBed = nil -- Spawn Beds workaround
-    ply.GlideBlockLoadout = true -- Custom Loadout workaround
 
     -- Restore health, armor and inventory
     Glide.RestoreSpawnInfo( ply, function( restoredPly )
@@ -389,9 +342,6 @@ function Glide.UnRagdollPlayer( ply, restoreCallback )
     -- after the callback on `RestoreSpawnInfo` runs.
     ply:SetPos( pos )
     ply:SetEyeAngles( ang )
-
-    -- Reset Custom Loadout workaround
-    ply.GlideBlockLoadout = nil
 
     hook.Run( "Glide_PostPlayerUnRagdoll", ply )
 end
@@ -462,10 +412,6 @@ hook.Add( "EntityTakeDamage", "Glide.RagdollDamage", function( ent, dmginfo )
             restoredPly:TakeDamage( 999, attacker, inflictor )
         end )
     end
-end )
-
-hook.Add( "CLoadoutCanGiveWeapons", "Glide.BlockRagdollLoadout", function( ply )
-    if ply.GlideBlockLoadout then return false end
 end )
 
 hook.Add( "KeyPress", "Glide.LeaveRagdoll", function( ply, key )
