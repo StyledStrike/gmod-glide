@@ -329,14 +329,14 @@ function Glide.ValidateStreamData( data )
         end
 
         for k, v in pairs( keyValues ) do
-            if DEFAULT_STREAM_PARAMS[k] == nil or type( v ) ~= "number" or v ~= v then
+            if not DEFAULT_STREAM_PARAMS[k] or type( v ) ~= "number" then
                 keyValues[k] = nil -- If invalid, just remove KV pair
-            else
-                local limits = STREAM_KV_LIMITS[k]
+            end
 
-                if limits then
-                    keyValues[k] = math.Clamp( math.Round( v, limits.decimals ), limits.min, limits.max )
-                end
+            local limits = STREAM_KV_LIMITS[k]
+
+            if limits and keyValues[k] then
+                keyValues[k] = math.Clamp( math.Round( keyValues[k], limits.decimals ), limits.min, limits.max )
             end
         end
     end
