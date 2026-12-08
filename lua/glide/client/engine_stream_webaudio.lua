@@ -460,7 +460,7 @@ function WebAudio:Think( dt )
             -- If the stream preset has changed,
             -- send the full preset JSON to JS once.
             if stream.updateWebJSON then
-                self.panel:RunJavascript( ( "manager.setStreamJSON('%s', `%s`);" ):format( id, stream.updateWebJSON ) )
+                self.panel:RunJavascript( ( "manager.setStreamJSON('%s', `%s`);" ):format( id, string.JavascriptSafe( stream.updateWebJSON ) ) )
                 stream.updateWebJSON = nil
             end
 
