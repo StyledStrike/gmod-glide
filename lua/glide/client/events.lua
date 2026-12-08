@@ -101,11 +101,6 @@ local function OnEnter( vehicle, seatIndex )
         cvarIsMouseVisible:SetInt( vgui.CursorVisible() and 1 or 0 )
     end )
 
-    if vehicle.VehicleType == Glide.VEHICLE_TYPE.HELICOPTER and system.IsLinux() then
-        Glide.Print( "Linux system detected, setting snd_fixed_rate to 1" )
-        RunConsoleCommand( "snd_fixed_rate", "1" )
-    end
-
     -- Forcibly disable hooks from camera addons defined on Glide.CAMERA_CALC_VIEW_HOOKS
     local calcViewHookTable = hook.GetTable()["CalcView"]
 
@@ -139,11 +134,6 @@ local function OnLeave( ply )
     hook.Remove( "HUDShouldDraw", "Glide.HideDefaultHealth" )
     hook.Remove( "HUDPaint", "Glide.DrawVehicleHUD" )
     hook.Run( "Glide_OnLocalExitVehicle" )
-
-    if system.IsLinux() then
-        Glide.Print( "Linux system detected, setting snd_fixed_rate to 0" )
-        RunConsoleCommand( "snd_fixed_rate", "0" )
-    end
 
     timer.Remove( "Glide.CheckMouseVisibility" )
     cvarIsMouseVisible:SetInt( 0 )
